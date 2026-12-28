@@ -2,6 +2,8 @@
 
 Compare the Sun's path on a flat Earth and on a globe, as seen from any point on Earth.
 
+**[Open the simulator](https://serg-kosyak.github.io/sun-path-simulator/#en)**
+
 ![Flat Earth, globe and the observer's sky](screenshot.png)
 
 [Русская версия ниже](#по-русски)
