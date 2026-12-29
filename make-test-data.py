@@ -33,7 +33,7 @@ for year in (1900, 1925, 1950, 1975, 2000, 2027, 2050, 2075, 2100):
                     sky.append([i, ms(t), round(deg(s.alt), 4), round(deg(s.az), 4), round(deg(s.g_dec), 4),
                                 round(sub, 4), round(2 * deg(s.radius), 5)])
 
-rise = []
+rise, bare = [], []
 for month, day in DAYS + [(1, 31), (5, 5), (8, 8), (11, 5)]:
     for i, (name, lat, lon) in enumerate(PLACES):
         t0 = datetime(2027, month, day)
@@ -46,6 +46,15 @@ for month, day in DAYS + [(1, 31), (5, 5), (8, 8), (11, 5)]:
             except (ephem.AlwaysUpError, ephem.NeverUpError):
                 ok = False
             rise.append([i, ms(t0), kind, ms(t) if ok else None])
+            # the same without air: only the radius of the disc, 0.267 degrees
+            o = observer(lat, lon, t0)
+            o.horizon = "-0:16:01.2"
+            try:
+                t = getattr(o, find)(ephem.Sun(), use_center=True).datetime()
+                ok = t < t0 + timedelta(days=1)
+            except (ephem.AlwaysUpError, ephem.NeverUpError):
+                ok = False
+            bare.append([i, ms(t0), kind, ms(t) if ok else None])
 
 # random places and moments; the seed keeps the list the same on every run
 rng, rand = random.Random(2027), []
@@ -61,6 +70,6 @@ for _ in range(1000):
 
 with open("tests-data.js", "w") as f:
     f.write("// Made by make-test-data.py with PyEphem %s. Do not edit by hand.\n" % ephem.__version__)
-    f.write("window.TEST_DATA={version:%s,places:%s,\n// place, time, altitude, azimuth, declination, longitude under the Sun, angular size\nsky:[\n%s],\n// place, start of the day, kind, time or null\nrise:[\n%s],\n// latitude, longitude, time, altitude, azimuth, altitude through air\nrandom:[\n%s]};\n" % (
-        json.dumps(ephem.__version__), json.dumps(PLACES), ",\n".join(map(json.dumps, sky)), ",\n".join(map(json.dumps, rise)), ",\n".join(map(json.dumps, rand))))
-print(len(sky), "positions,", len(rise), "sunrises and sunsets,", len(rand), "random moments")
+    f.write("window.TEST_DATA={version:%s,places:%s,\n// place, time, altitude, azimuth, declination, longitude under the Sun, angular size\nsky:[\n%s],\n// place, start of the day, kind, time or null; with refraction\nrise:[\n%s],\n// the same without refraction\nbare:[\n%s],\n// latitude, longitude, time, altitude, azimuth, altitude through air\nrandom:[\n%s]};\n" % (
+        json.dumps(ephem.__version__), json.dumps(PLACES), ",\n".join(map(json.dumps, sky)), ",\n".join(map(json.dumps, rise)), ",\n".join(map(json.dumps, bare)), ",\n".join(map(json.dumps, rand))))
+print(len(sky), "positions,", len(rise) + len(bare), "sunrises and sunsets,", len(rand), "random moments")

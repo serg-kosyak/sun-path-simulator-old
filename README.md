@@ -29,6 +29,7 @@ Compare the Sun's path on a flat Earth and on a globe, as seen from any point on
 - Spotlight check: where it is day but the light does not reach, and where it is night but it does
 - Sunrise and sunset times
 - CSV export of the experiment, for one moment or for a whole day
+- A short guide to the results in plain words
 - Ready-made examples, such as polar night in Murmansk or December sunrise in Sydney
 - Video export, 6 to 30 seconds, horizontal or vertical
 - English and Russian; add `#en` or `#ru` to the address to choose
@@ -48,7 +49,7 @@ Video export uses WebCodecs, which needs `https://` or `localhost` in most brows
 
 **Blue Sun.** 51 km across, 5,000 km above the plane by default.
 
-**Drawing.** Sizes and distances of the Suns in the two square panels are not to scale, except the height of the blue Sun above the map. In the sky both discs are enlarged equally. Sky colour follows the yellow Sun and is only illustrative.
+**Drawing.** The Suns are drawn as circles many times larger than life. The real Sun looks slightly flattened at the horizon, because air lifts its lower edge more than the upper one; this is not drawn. Sizes and distances of the Suns in the two square panels are not to scale, except the height of the blue Sun above the map. In the sky both discs are enlarged equally. Sky colour follows the yellow Sun and is only illustrative.
 
 **Day and refraction.** It is day as long as the upper edge of the Sun can be seen. With refraction on, this means that the centre of the disc is above -0.833°, the same rule that calendars use; with refraction off, above -0.267°. Refraction is average, about 0.57° at the horizon, and lifts both Suns by the same rule.
 
@@ -68,7 +69,7 @@ The calculation uses 800 places spread evenly over the area of the Earth and 24 
 
 The best constant height is searched in steps of 100 km and the radius in steps of 250 km. A finer search gives 5,570 km and 12,170 km, with the error smaller by less than 0.001° and the share of right cases larger by 0.03 percentage points.
 
-In the last row the Sun may stand above any point of the map, at any height from 100 to 100,000 km. This is a numerical search, not a mathematical proof of the minimum. For all 24 dates it was compared with a separate search from a grid over the whole map and the whole range of heights, and the results agree to 0.0001°.
+In the last row the Sun may stand above any point of the map, at any height from 100 to 100,000 km. This is a numerical search, not a mathematical proof of the minimum. For all 24 dates it was compared with a separate search from a grid over the whole map and the whole range of heights, and the results agree to 0.0001°. To repeat it: `node check-fit.js`.
 
 ## Accuracy
 
@@ -76,7 +77,7 @@ In the last row the Sun may stand above any point of the map, at any height from
 
 - 1,152 positions of the Sun: 8 places from 78° S to 78° N, 1900 to 2100, equinoxes and solstices, different times of day
 - 1,000 random places and moments, with and without refraction
-- 128 sunrises and sunsets, including polar day and polar night
+- 256 sunrises and sunsets, with and without refraction, including polar day and polar night
 - days and nights near the polar limit, some shorter than two minutes
 - cases of flat Earth and spotlight geometry with an answer known in advance
 
@@ -104,6 +105,7 @@ The angular size of the yellow Sun follows the changing distance between the Ear
 | `tests.html`, `tests-data.js` | Accuracy tests and their reference values |
 | `make-test-data.py` | Script that makes the reference values |
 | `check-all-dates.py` | Accuracy check over the whole of 1900 to 2100 |
+| `check-fit.js` | Check of the yearly search for the best place and height of the Sun |
 | `earth.js` | Earth texture |
 | `mp4-muxer.js` | Library that writes MP4 files |
 

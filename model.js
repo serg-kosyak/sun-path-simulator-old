@@ -2,7 +2,7 @@
    Angles are in degrees, distances in kilometres, times in milliseconds UTC. */
 window.SunModel=(()=>{
 'use strict';
-const VERSION='1.4.1';
+const VERSION='1.5.0';
 const D=Math.PI/180,{sin,cos}=Math,HD=36e5,DAY=864e5,KM=20015,BLUE_R=25.5;
 const mod=(a,n)=>((a%n)+n)%n,n180=a=>mod(a+180,360)-180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
@@ -76,4 +76,4 @@ function freeSun(d,air){const L=d.l,errs=x=>L.map(p=>{const q=flatSky(p.la,p.lo,
   S.sort((a,b)=>a[1]-b[1]);if(!best||S[0][1]<best[1])best=S[0]}
  return{errs:errs(best[0]),lat:90-best[0][0],turn:best[0][1],H:best[0][2]*1000}}
 
-return{D,HD,DAY,KM,mod,n180,clamp,eph,globeSky,flatSky,at,apart,needH,riseSet,VERSION,refract,horizon,light,survey,stats,atHeight,rightLight,freeSun}})();
+return{D,HD,DAY,KM,mod,n180,clamp,eph,globeSky,flatSky,at,apart,needH,riseSet,VERSION,refract,horizon,light,moments,survey,stats,atHeight,rightLight,freeSun}})();
