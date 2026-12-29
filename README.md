@@ -23,6 +23,7 @@ Compare the Sun's path on a flat Earth and on a globe, as seen from any point on
 - Charts of angular size and altitude over the day
 - Many observers at one moment, from the list or with your own coordinates: the height the blue Sun would need for each of them, and the best single height for all
 - Mean, RMS and largest direction error, so a good average cannot hide a bad place; the height can be fitted by any of the three
+- North and south side by side: the same latitude in opposite seasons, where the globe gives mirrored paths of the Sun and the flat map does not
 - The whole Earth at once: a map of the direction error for any moment, and the best the flat model can do over a year
 - Refraction on or off, the same for both Suns
 - Spotlight check: where it is day but the light does not reach, and where it is night but it does
@@ -77,13 +78,16 @@ The calculation uses 800 places spread evenly over the area of the Earth and 24 
 
 To rebuild the reference values yourself: `pip install ephem`, then `python make-test-data.py`.
 
-A separate comparison at 12,000 random moments in five cities, without refraction, gave:
+The whole range from 1900 to 2100 was also checked in steps of 5 hours, 352,387 moments:
 
-| Years | Largest error in the sky |
+| Years | Largest error in the direction to the Sun |
 |---|---|
-| 1900 to 1949 | 0.017° |
-| 1950 to 2049 | 0.012° |
-| 2050 to 2100 | 0.018° |
+| 1900 to 1949 | 0.016° |
+| 1950 to 1999 | 0.011° |
+| 2000 to 2049 | 0.011° |
+| 2050 to 2100 | 0.015° |
+
+The direction is taken from the centre of the Earth, so this holds for every place at once; the difference between the centre and the surface adds at most 0.0025°. To repeat it: `python check-all-dates.py` (needs PyEphem and Node.js).
 
 The angular size of the yellow Sun follows the changing distance between the Earth and the Sun. Real refraction depends on the weather, so an actual sunrise can differ by a minute or two, and by more near the poles.
 
@@ -95,6 +99,7 @@ The angular size of the yellow Sun follows the changing distance between the Ear
 | `model.js` | The mathematics of both models |
 | `tests.html`, `tests-data.js` | Accuracy tests and their reference values |
 | `make-test-data.py` | Script that makes the reference values |
+| `check-all-dates.py` | Accuracy check over the whole of 1900 to 2100 |
 | `earth.js` | Earth texture |
 | `mp4-muxer.js` | Library that writes MP4 files |
 

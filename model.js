@@ -1,7 +1,7 @@
 /* The mathematics of both models. index.html draws with these functions and tests.html checks them.
    Angles are in degrees, distances in kilometres, times in milliseconds UTC. */
 window.SunModel=(()=>{
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const D=Math.PI/180,{sin,cos}=Math,HD=36e5,DAY=864e5,KM=20015,BLUE_R=25.5;
 const mod=(a,n)=>((a%n)+n)%n,n180=a=>mod(a+180,360)-180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
