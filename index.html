@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Два Солнца</title>
-<meta name="claude:search" content="Интерактивное сравнение плоской Земли и земного шара: голубое Солнце кружит над азимутальной картой, жёлтое неподвижно рядом с вращающимся шаром, а третья панель показывает оба Солнца в небе наблюдателя. Можно выбрать широту, долготу, дату и скорость и сохранить короткое видео. Интерфейс на русском и английском. Flat Earth vs globe sun simulator.">
+<meta name="claude:search" content="Интерактивное сравнение плоской Земли и земного шара: голубое Солнце кружит над азимутальной картой, жёлтое неподвижно рядом с вращающимся шаром, а третья панель показывает оба Солнца в небе наблюдателя. Можно выбрать место, дату и скорость, сравнить несколько городов в один момент, посмотреть графики и сохранить короткое видео. Интерфейс на русском и английском. Flat Earth vs globe sun simulator.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#14161a,#f1f1ee);--soft:light-dark(#5a5f68,#a9adb5);--line:light-dark(#d9dbdf,#34373d);--field:light-dark(#f3f3f1,#1c1e22);--act:light-dark(#0b5cd6,#6db0ff);--onact:light-dark(#fff,#0c1420);--sun:#ffc928}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#14161a,#f1f1ee);--soft:light-dark(#5a5f68,#a9adb5);--line:light-dark(#d9dbdf,#34373d);--field:light-dark(#f3f3f1,#1c1e22);--act:light-dark(#0b5cd6,#6db0ff);--onact:light-dark(#fff,#0c1420);--sun:#ffc928;--cf:light-dark(#1f6fe0,#4a90f5);--cg:light-dark(#b87a00,#c99012)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
@@ -43,11 +43,12 @@ input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--act)}
 <div class="seg" role="group" aria-label="Вид неба"><button id="vPano" aria-pressed="true">Панорама 360°</button><button id="vEye" aria-pressed="false">От первого лица</button></div>
 <select id="follow" aria-label="Куда смотреть" hidden><option value="">Смотреть свободно</option><option value="g">Следить за жёлтым</option><option value="f">Следить за голубым</option></select>
 </div>
+<style>.sc{margin-top:22px}.sc p{margin:10px 0 0;min-height:1.5em;max-width:80ch}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px;padding:0 12px}</style>
+<div class="sc"><div class="chips"><span id="scenes" class="chips"></span><button id="reset">Сбросить всё</button></div><p id="cap" role="status"></p></div>
 <style>
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:32px 40px;margin-top:34px}
 .f{display:grid;grid-template-columns:1fr 1fr;gap:12px}.f label,.one{display:grid;gap:4px;font-size:14px;color:var(--soft)}.f label>*,.one>*{color:var(--ink);font-size:16px;width:100%}.w{grid-column:1/3}
-.cols .seg button{flex:1;padding:0 6px}.chips{display:flex;flex-wrap:wrap;gap:8px}.chips button{font-size:14px;padding:0 10px}
-.v{display:flex;justify-content:space-between}.v b{font-weight:600}
+.cols .seg button{flex:1;padding:0 6px}.v{display:flex;justify-content:space-between}.v b{font-weight:600}
 small{font-size:14px;color:var(--soft);display:block}
 .f .ck{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.f .ck input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--act)}.f .ck span{flex:1}
 </style>
@@ -78,6 +79,23 @@ progress{width:100%;height:12px;accent-color:var(--act)}video{max-width:100%;max
 </style>
 <section id="cmp"><h2>Сейчас на небе: расхождение <span id="sep"></span></h2>
 <table><thead><tr><th></th><th><span class="dot" style="background:#2f8bff"></span>Плоская</th><th><span class="dot" style="background:var(--sun)"></span>Шар</th></tr></thead><tbody id="rows"></tbody></table></section>
+<style>
+.ch{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px;margin-top:40px}.ch h2{margin-bottom:6px}.ch svg{display:block;width:100%;height:250px;touch-action:pan-y;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;margin-bottom:6px;color:var(--soft)}.key b{color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}.key i{display:inline-block;width:18px;height:3px;border-radius:2px;vertical-align:4px;margin-right:7px}
+svg text{font:13px "Golos Text",system-ui,sans-serif;fill:var(--soft)}
+#many{margin-top:44px}#many p{margin:0 0 12px;max-width:80ch}#many table{margin-top:14px}#many td{font-size:16px;font-weight:500}#many tbody th{color:var(--ink);font-weight:600}#many .no{color:var(--soft)}#many .bar{margin:14px 0 0}
+@media(max-width:700px){.stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}.stack th,.stack td{border:0;padding:2px 0}.stack td{display:flex;justify-content:space-between;gap:12px}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}}
+</style>
+<div class="ch">
+<section><h2>Угловой размер за сутки</h2><div class="key" id="kSize"></div><svg id="gSize" role="img" aria-label="График углового размера обоих Солнц за сутки"></svg></section>
+<section><h2>Высота над горизонтом за сутки</h2><div class="key" id="kAlt"></div><svg id="gAlt" role="img" aria-label="График высоты обоих Солнц за сутки"></svg></section>
+</div>
+<section id="many"><h2>Одно Солнце, несколько наблюдателей</h2>
+<p>Все города смотрят на небо в один и тот же момент. Последняя колонка показывает, на какой высоте над плоскостью должно висеть голубое Солнце, чтобы его высота на небе совпала с жёлтым.</p>
+<div class="chips" id="towns" role="group" aria-label="Города для сравнения"></div>
+<table class="stack"><thead><tr id="mHead"></tr></thead><tbody id="mRows"></tbody></table>
+<p id="mSum" style="margin-top:14px"></p>
+<div class="bar"><button id="best">Подобрать лучшую высоту</button></div></section>
 <section id="exp"><h2 style="margin:0">Экспорт видео</h2>
 <div class="ex">
 <label class="one">Длительность<select id="xLen"><option value="6">6 секунд</option><option value="10" selected>10 секунд</option><option value="15">15 секунд</option><option value="30">30 секунд</option></select></label>
@@ -88,7 +106,7 @@ progress{width:100%;height:12px;accent-color:var(--act)}video{max-width:100%;max
 <progress id="xBar" max="1" value="0" hidden></progress>
 <div id="xOut" hidden><video id="xVid" controls loop muted playsinline></video><div style="margin-top:10px"><button id="xSave" class="go">Сохранить файл</button></div></div>
 </section>
-<p style="margin:36px 0 0;font-size:14px;color:var(--soft);max-width:75ch">Склонение Солнца и уравнение времени рассчитаны на выбранную дату; рефракция не учтена. В левых панелях размеры и расстояния Солнц условные, но высота голубого Солнца — в масштабе карты. На небе оба диска увеличены одинаково, поэтому их соотношение верное. Диаметр голубого Солнца принят равным 51 км. Яркость неба задаёт жёлтое Солнце.</p>
+<section class="as"><style>.as{margin-top:44px}.as div{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px 40px;font-size:15px;color:var(--soft)}.as p{margin:0}</style><h2>Допущения и точность</h2><div><p>Обе модели получают одно и то же положение Солнца: склонение и подсолнечную точку на выбранный момент. Плоской модели не приходится самой объяснять времена года, это допущение в её пользу.</p><p>Плоская Земля взята как азимутальная эквидистантная карта, а расстояния по ней считаются по прямой. Верны только расстояния от полюса; экватор на такой карте длиннее настоящего в 1,57 раза. Результаты относятся к этой карте, а не ко всем возможным.</p><p>В 1900–2100 годах положение жёлтого Солнца отличается от расчёта библиотеки PyEphem не больше чем на 0,02°. Рефракция не учтена: у горизонта она поднимает Солнце примерно на 0,5°.</p><p>В левых панелях размеры и расстояния Солнц условные, но высота голубого Солнца — в масштабе карты. На небе оба диска увеличены одинаково. Диаметр голубого Солнца принят равным 51 км. Яркость неба задаёт жёлтое Солнце.</p></div></section>
 </main>
 <script src="earth.js"></script><script src="mp4-muxer.js"></script>
 <script>{
@@ -97,11 +115,37 @@ const mod=(a,n)=>((a%n)+n)%n,n180=a=>mod(a+180,360)-180,clamp=(x,a,b)=>Math.min(
 const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],mul=(a,s)=>[a[0]*s,a[1]*s,a[2]*s],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>mul(a,1/Math.hypot(...a));
 const SPD=[.25,.5,1,2,3,6,12],BLUE='#2f8bff',YEL='#ffc928',FONT='"Golos Text",system-ui,sans-serif';
 const CITY=[['Лондон',51.5,-.1],['Киев',50.45,30.52],['Москва',55.76,37.62],['Алматы',43.24,76.9],['Мурманск',68.97,33.08],['Нью-Йорк',40.71,-74],['Токио',35.68,139.69],['Кито, экватор',-.18,-78.47],['Кейптаун',-33.92,18.42],['Сидней',-33.87,151.21],['Ушуайя',-54.8,-68.3],['Южный полюс',-89.9,0]];
-const S={lang:'ru',t:Date.now(),lat:51.5,lon:-.1,spd:3,H:5000,R:10000,spot:false,axis:true,view:'pano',follow:'',yaw:180,pitch:28,camF:[0,42],camG:[-14,14],play:!matchMedia('(prefers-reduced-motion:reduce)').matches};
+const S={lang:'ru',towns:[0,4,7,8,9],t:Date.now(),lat:51.5,lon:-.1,spd:3,H:5000,R:10000,spot:false,axis:true,view:'pano',follow:'',yaw:180,pitch:28,camF:[0,42],camG:[-14,14],play:!matchMedia('(prefers-reduced-motion:reduce)').matches};
+const DEF=JSON.stringify(S);
 try{const o=JSON.parse(localStorage.getItem('twosuns')||'{}');for(const k in S)if(k!=='play'&&typeof o[k]===typeof S[k])S[k]=o[k]}catch(e){}
+if(!Array.isArray(S.towns))S.towns=[0,4,7,8,9];S.towns=S.towns.filter(i=>CITY[i]);
 
+// name, city index, month, day, hour, minute (UTC), what to notice
+const SCENES=[['Рассвет на экваторе в равноденствие',7,2,20,11,30,'Кито: Солнце только что взошло почти точно на востоке. Голубое в этот момент на северо-востоке и уже высоко.'],
+['Рассвет в Сиднее в декабре',9,11,21,19,0,'Сидней: Солнце взошло на юго-востоке. Голубое сюда не попадает никогда: из Сиднея оно всегда видно в северной половине неба.'],
+['Полярная ночь в Мурманске',4,11,21,9,50,'Мурманск: местный полдень, но Солнце не восходит весь день. Голубое стоит на высоте около 26°.'],
+['Ночь в Лондоне в июне',0,5,21,0,0,'Лондон: полночь, Солнце на 15° ниже горизонта. Голубое всё ещё на высоте больше 20°.'],
+['Полярный день на Южном полюсе',11,11,21,12,0,'Южный полюс: Солнце сутки обходит небо по кругу на высоте около 23°. Голубое ходит петлёй в одной стороне неба, на высоте от 9° до 34°.']];
 /* ---------- languages: the Russian text is the key; add a map here for another language ---------- */
 const EN={
+'Рассвет на экваторе в равноденствие':'Equinox sunrise at the equator','Рассвет в Сиднее в декабре':'December sunrise in Sydney','Полярная ночь в Мурманске':'Polar night in Murmansk','Ночь в Лондоне в июне':'June night in London','Полярный день на Южном полюсе':'Polar day at the South Pole','Сбросить всё':'Reset everything',
+'Кито: Солнце только что взошло почти точно на востоке. Голубое в этот момент на северо-востоке и уже высоко.':'Quito: the Sun has just risen almost exactly in the east. The blue one is in the north-east and already high.',
+'Сидней: Солнце взошло на юго-востоке. Голубое сюда не попадает никогда: из Сиднея оно всегда видно в северной половине неба.':'Sydney: the Sun has risen in the south-east. The blue one never gets there: from Sydney it is always in the northern half of the sky.',
+'Мурманск: местный полдень, но Солнце не восходит весь день. Голубое стоит на высоте около 26°.':'Murmansk: it is local noon, but the Sun does not rise all day. The blue one stands about 26° high.',
+'Лондон: полночь, Солнце на 15° ниже горизонта. Голубое всё ещё на высоте больше 20°.':'London: midnight, the Sun is 15° below the horizon. The blue one is still more than 20° up.',
+'Южный полюс: Солнце сутки обходит небо по кругу на высоте около 23°. Голубое ходит петлёй в одной стороне неба, на высоте от 9° до 34°.':'South Pole: the Sun circles the whole sky at a height of about 23°. The blue one loops in one part of the sky, between 9° and 34° high.',
+'Угловой размер за сутки':'Angular size over the day','Высота над горизонтом за сутки':'Altitude over the day','График углового размера обоих Солнц за сутки':'Chart of the angular size of both Suns over the day','График высоты обоих Солнц за сутки':'Chart of the altitude of both Suns over the day','под горизонтом':'below the horizon','сейчас':'now',' млн км':' million km',
+'Одно Солнце, несколько наблюдателей':'One Sun, many observers','Города для сравнения':'Cities to compare','Подобрать лучшую высоту':'Find the best height',
+'Все города смотрят на небо в один и тот же момент. Последняя колонка показывает, на какой высоте над плоскостью должно висеть голубое Солнце, чтобы его высота на небе совпала с жёлтым.':'All the cities look at the sky at the same moment. The last column shows how high above the plane the blue Sun would have to hang to match the altitude of the yellow one.',
+'Город':'City','Высота: шар':'Altitude: globe','Высота: плоская':'Altitude: flat','Азимут: шар':'Azimuth: globe','Азимут: плоская':'Azimuth: flat','Ошибка направления':'Direction error','Нужная высота Солнца':'Sun height needed','никакая':'none works',
+'Одному и тому же Солнцу нужно одновременно висеть на высоте от {a} до {b} км.':'One and the same Sun would have to hang at heights from {a} to {b} km at once.',
+'Средняя ошибка направления там, где день: {a}. При лучшей высоте, {h} км, она {b}.':'Average direction error where it is day: {a}. At the best height, {h} km, it is {b}.',
+'Сейчас ночь, и Солнце должно быть под горизонтом: {c}. На плоскости этого не даёт никакая высота.':'It is night, and the Sun should be below the horizon, in: {c}. No height above the plane gives that.','Выберите хотя бы один город.':'Pick at least one city.',
+'Допущения и точность':'Assumptions and accuracy',
+'Обе модели получают одно и то же положение Солнца: склонение и подсолнечную точку на выбранный момент. Плоской модели не приходится самой объяснять времена года, это допущение в её пользу.':'Both models get the same position of the Sun: its declination and the point it stands above at the chosen moment. The flat model does not have to explain the seasons by itself; this assumption is in its favour.',
+'Плоская Земля взята как азимутальная эквидистантная карта, а расстояния по ней считаются по прямой. Верны только расстояния от полюса; экватор на такой карте длиннее настоящего в 1,57 раза. Результаты относятся к этой карте, а не ко всем возможным.':'The flat Earth is an azimuthal equidistant map with distances measured on it in straight lines. Only distances from the pole are true; the equator on this map is 1.57 times longer than the real one. The results apply to this map, not to every possible one.',
+'В 1900–2100 годах положение жёлтого Солнца отличается от расчёта библиотеки PyEphem не больше чем на 0,02°. Рефракция не учтена: у горизонта она поднимает Солнце примерно на 0,5°.':'From 1900 to 2100 the position of the yellow Sun differs from the PyEphem library by no more than 0.02°. Refraction is ignored: near the horizon it lifts the Sun by about 0.5°.',
+'В левых панелях размеры и расстояния Солнц условные, но высота голубого Солнца — в масштабе карты. На небе оба диска увеличены одинаково. Диаметр голубого Солнца принят равным 51 км. Яркость неба задаёт жёлтое Солнце.':'In the two square panels the sizes and distances of the Suns are not to scale, but the height of the blue Sun matches the map scale. In the sky both discs are enlarged equally. The blue Sun is taken to be 51 km across. Sky brightness follows the yellow Sun.',
 'Два Солнца над одним наблюдателем':'Two Suns over one observer','Пауза':'Pause','Пуск':'Play','Панорама 360°':'360° panorama','От первого лица':'First person',
 'Смотреть свободно':'Look freely','Следить за жёлтым':'Follow the yellow Sun','Следить за голубым':'Follow the blue Sun',
 'Наблюдатель':'Observer','Место':'Place','Широта, °':'Latitude, °','Долгота, °':'Longitude, °','Своя точка':'Custom point',
@@ -119,7 +163,6 @@ const EN={
 'Карта Земли ещё не загрузилась или браузер не поддерживает WebGL 2.':'The Earth map has not loaded yet, or this browser does not support WebGL 2.',
 'Файл не сохранён: загрузка отклонена. Можно нажать ещё раз.':'The file was not saved: the download was declined. You can press the button again.',
 'Если загрузка не началась, сохраните видео через меню плеера.':'If the download did not start, save the video from the player menu.',
-'Склонение Солнца и уравнение времени рассчитаны на выбранную дату; рефракция не учтена. В левых панелях размеры и расстояния Солнц условные, но высота голубого Солнца — в масштабе карты. На небе оба диска увеличены одинаково, поэтому их соотношение верное. Диаметр голубого Солнца принят равным 51 км. Яркость неба задаёт жёлтое Солнце.':'The Sun’s declination and the equation of time are calculated for the chosen date; refraction is ignored. In the two square panels the sizes and distances of the Suns are not to scale, but the height of the blue Sun matches the map scale. In the sky both discs are enlarged equally, so their ratio is correct. The blue Sun is taken to be 51 km across. Sky brightness follows the yellow Sun.',
 'Плоская Земля':'Flat Earth','Солнце кружит над картой':'The Sun circles above the map','Земной шар':'Globe Earth','Земля вращается, Солнце неподвижно':'The Earth spins, the Sun stays still','Небо наблюдателя':'Observer’s sky','вне круга света':'outside the lit circle','точка = 1 час':'dot = 1 hour',
 'с. ш.':'N','ю. ш.':'S','в. д.':'E','з. д.':'W','С':'N','СВ':'NE','В':'E','ЮВ':'SE','Ю':'S','ЮЗ':'SW','З':'W','СЗ':'NW',
 '20 марта':'20 March','21 июня':'21 June','23 сентября':'23 September','21 декабря':'21 December',
@@ -133,18 +176,21 @@ let msgF=null;const say=f=>{msgF=f;$('xMsg').textContent=f()};
 function lang(){document.documentElement.lang=S.lang;document.title=tr('Два Солнца');for(let i=0;i<STAT.length;i+=2)STAT[i](tr(STAT[i+1]));
  $('city').innerHTML=`<option value="-1">${tr('Своя точка')}</option>`+CITY.map((c,i)=>`<option value="${i}">${tr(c[0])}</option>`).join('');
  $('days').innerHTML=[['20 марта',2,20],['21 июня',5,21],['23 сентября',8,23],['21 декабря',11,21]].map(d=>`<button data-m="${d[1]}" data-d="${d[2]}">${tr(d[0])}</button>`).join('');
+ $('scenes').innerHTML=SCENES.map((c,i)=>`<button data-i="${i}">${tr(c[0])}</button>`).join('');$('cap').textContent=tr(cap);
+ $('towns').innerHTML=CITY.map((c,i)=>`<button data-i="${i}" aria-pressed="${S.towns.includes(i)}">${tr(c[0])}</button>`).join('');
  $('lRu').setAttribute('aria-pressed',S.lang==='ru');$('lEn').setAttribute('aria-pressed',S.lang==='en');if(msgF)$('xMsg').textContent=msgF();ui()}
 
 /* ---------- astronomy and the two models ---------- */
 function eph(ms){const d=(ms-Date.UTC(2000,0,1,12))/DAY,g=(357.529+.98560028*d)*D,q=280.459+.98564736*d,L=(q+1.915*sin(g)+.02*sin(2*g))*D,e=23.439*D;
  const ra=Math.atan2(cos(e)*sin(L),cos(L))/D,dec=Math.asin(sin(e)*sin(L))/D,ut=mod(ms,DAY)/HD;
- const lon=n180(-((ut-12)*15+n180(q-ra)));return{dec,lon,ra,L,gst:ra-lon}}
+ const lon=n180(-((ut-12)*15+n180(q-ra)));const au=1.00014-.01671*cos(g)-.00014*cos(2*g);return{dec,lon,ra,L,au,size:.53313/au,gst:ra-lon}}
 function globeSky(lat,lon,dec,slon){const h=(slon-lon)*D,a=lat*D,b=dec*D,E=cos(b)*sin(h),N=cos(a)*sin(b)-sin(a)*cos(b)*cos(h),U=sin(a)*sin(b)+cos(a)*cos(b)*cos(h);
  return{alt:Math.asin(clamp(U,-1,1))/D,az:mod(Math.atan2(E,N)/D,360),size:.533}}
 const flatXY=(lat,lon)=>{const r=(90-lat)/180;return[r*cos(lon*D),r*sin(lon*D)]};
 function flatSky(lat,lon,dec,slon,H=S.H){const a=flatXY(lat,lon),b=flatXY(dec,slon),dx=b[0]-a[0],dy=b[1]-a[1],c=cos(lon*D),s=sin(lon*D),N=-(dx*c+dy*s),E=-dx*s+dy*c,g=Math.hypot(dx,dy)*KM,dist=Math.hypot(g,H);
  return{alt:Math.atan2(H,g)/D,az:mod(Math.atan2(E,N)/D,360),size:2*Math.atan(25.5/dist)/D,g,dist,vis:S.spot?clamp((S.R*1.06-g)/(S.R*.12),0,1):1}}
-const both=ms=>{const e=eph(ms);return{e,f:flatSky(S.lat,S.lon,e.dec,e.lon),g:globeSky(S.lat,S.lon,e.dec,e.lon)}};
+const at=(ms,la,lo,H=S.H)=>{const e=eph(ms),g=globeSky(la,lo,e.dec,e.lon);g.size=e.size;return{e,f:flatSky(la,lo,e.dec,e.lon,H),g}},both=ms=>at(ms,S.lat,S.lon);
+const vec=s=>[cos(s.alt*D)*sin(s.az*D),cos(s.alt*D)*cos(s.az*D),sin(s.alt*D)],apart=(a,b)=>Math.acos(clamp(dot(vec(a),vec(b)),-1,1))/D;
 
 /* ---------- WebGL ray tracer for the two squares ---------- */
 const glc=document.createElement('canvas');glc.width=glc.height=16;
@@ -255,11 +301,42 @@ let dirty=true,busy=false,prev=0,lastTab=0;const cv={cFlat:0,cGlobe:0,cSky:0};
 const fit=new ResizeObserver(()=>{dirty=true});for(const i in cv){cv[i]=$(i).getContext('2d');fit.observe($(i))}
 function size(i){const e=$(i),k=Math.min(devicePixelRatio||1,2),w=Math.round(e.clientWidth*k),h=Math.round(e.clientHeight*k);if(e.width!==w||e.height!==h){e.width=w;e.height=h}return[w,h,k*clamp(e.clientWidth/330,.85,1.1)]}
 function drawAll(){let a=size('cFlat');if(a[0])drawFlat(cv.cFlat,a[0],a[2],S.t);a=size('cGlobe');if(a[0])drawGlobe(cv.cGlobe,a[0],a[2],S.t);a=size('cSky');if(a[0])drawSky(cv.cSky,a[0],a[1],a[2],S.t)}
-function extremes(){const o={f:[99,-99],g:[99,-99]};for(let i=0;i<=144;i++){const b=both(S.t+(i-72)*6e5);for(const k in o){o[k][0]=Math.min(o[k][0],b[k].alt);o[k][1]=Math.max(o[k][1],b[k].alt)}}return o}
-function readout(){const b=both(S.t),v=s=>[cos(s.alt*D)*sin(s.az*D),cos(s.alt*D)*cos(s.az*D),sin(s.alt*D)],x=extremes();
- $('sep').textContent=fmt(Math.acos(clamp(dot(v(b.f),v(b.g)),-1,1))/D);
- const R=[['Высота над горизонтом',fmt(b.f.alt),fmt(b.g.alt)],['Азимут',fmt(b.f.az),fmt(b.g.az)],['Угловой размер',ru(b.f.size,2)+'°',ru(.533,2)+'°'],['Расстояние до Солнца',ru(b.f.dist,0)+tr(' км'),tr('≈ 150 млн км')],['Ниже всего за сутки',fmt(x.f[0]),fmt(x.g[0])],['Выше всего за сутки',fmt(x.f[1]),fmt(x.g[1])]];
- $('rows').innerHTML=R.map(r=>`<tr><th scope="row">${tr(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}
+// coarse 10-minute scan, then ternary search around the best sample
+function extremes(){const o={},N=144,st=6e5,t0=S.t-DAY/2;const A=[];for(let i=0;i<=N;i++)A.push(both(t0+i*st));
+ for(const k of['f','g'])o[k]=[1,-1].map(sg=>{let m=0;for(let i=1;i<=N;i++)if(sg*A[i][k].alt<sg*A[m][k].alt)m=i;let lo=t0+Math.max(0,m-1)*st,hi=t0+Math.min(N,m+1)*st;const v=t=>sg*both(t)[k].alt;
+  for(let j=0;j<24;j++){const p=lo+(hi-lo)/3,q=hi-(hi-lo)/3;v(p)<v(q)?hi=q:lo=p}return sg*v((lo+hi)/2)});return o}
+function readout(){const b=both(S.t),x=extremes();
+ $('sep').textContent=fmt(apart(b.f,b.g));
+ const R=[['Высота над горизонтом',fmt(b.f.alt),fmt(b.g.alt)],['Азимут',fmt(b.f.az),fmt(b.g.az)],['Угловой размер',ru(b.f.size,2)+'°',ru(b.g.size,2)+'°'],['Расстояние до Солнца',ru(b.f.dist,0)+tr(' км'),ru(149.598*b.e.au,1)+tr(' млн км')],['Ниже всего за сутки',fmt(x.f[0]),fmt(x.g[0])],['Выше всего за сутки',fmt(x.f[1]),fmt(x.g[1])]];
+ $('rows').innerHTML=R.map(r=>`<tr><th scope="row">${tr(r[0])}</th><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('');charts();many()}
+const hov={gSize:null,gAlt:null};let ckey='',day=[];
+function charts(){const d0=S.t-mod(S.t,DAY),wd=$('gSize').clientWidth,key=[d0,S.lat,S.lon,S.H,wd,S.lang].join();
+ if(key!==ckey){ckey=key;day=[];for(let i=0;i<=288;i++)day.push(both(d0+i*3e5))}
+ for(const[id,q,nd]of[['gSize','size',2],['gAlt','alt',1]]){const el=$(id),w=el.clientWidth,h=250,l=44,rt=w-8,tp=10,bt=h-26;if(!w)continue;
+  let lo=0,hi=90,st=30;if(q==='alt'){const m=Math.min(...day.map(b=>Math.min(b.g.alt,b.f.alt)));lo=m<-60?-90:m<-30?-60:m<0?-30:0}else{const m=Math.max(...day.map(b=>Math.max(b.f.size,b.g.size)));st=m>1.5?.5:m>.7?.25:.2;hi=Math.ceil(m/st-1e-9)*st}
+  const X=i=>l+(rt-l)*i/288,Y=v=>bt-(bt-tp)*(v-lo)/(hi-lo);
+  if(el.dataset.k!==key){el.dataset.k=key;let o='';for(let v=lo;v<=hi+1e-9;v+=st){const z=Math.abs(v)<1e-9;o+=`<line x1="${l}" x2="${rt}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(${z?'--soft':'--line'})"/><text x="${l-8}" y="${Y(v)+4}" text-anchor="end">${ru(z?0:v,q==='alt'?0:st===.25?2:1)}°</text>`}
+   for(let i=0;i<=24;i+=w<380?6:4)o+=`<text x="${X(i*12)}" y="${h-6}" text-anchor="${i===24?'end':'middle'}">${i}${i===24?' UTC':''}</text>`;
+   if(lo<0)o+=`<text x="${l+6}" y="${bt-6}">${tr('под горизонтом')}</text>`;
+   for(const m of['g','f'])o+=`<path fill="none" stroke="var(--c${m})" stroke-width="2" stroke-linejoin="round" d="${day.map((b,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(b[m][q]).toFixed(1)).join('')}"/>`;
+   el.innerHTML=o+'<g></g>'}
+  const hi2=hov[id],b=hi2===null?both(S.t):day[hi2],x=hi2===null?X(mod(S.t,DAY)/3e5):X(hi2);
+  el.lastChild.innerHTML=`<line x1="${x}" x2="${x}" y1="${tp}" y2="${bt}" stroke="var(--ink)" stroke-width="1"/>`+['g','f'].map(m=>`<circle cx="${x}" cy="${Y(b[m][q])}" r="4.5" fill="var(--c${m})" stroke="var(--bg)" stroke-width="2"/>`).join('');
+  $(id==='gSize'?'kSize':'kAlt').innerHTML=[['f','Плоская'],['g','Шар']].map(([m,n])=>`<span><i style="background:var(--c${m})"></i>${tr(n)} <b>${ru(b[m][q],nd)}°</b></span>`).join('')+`<span>${hi2===null?tr('сейчас')+', '+hm(S.t):hm(hi2*3e5)} UTC</span>`}}
+for(const id in hov){const el=$(id);el.onpointermove=e=>{const b=el.getBoundingClientRect();hov[id]=Math.round(clamp((e.clientX-b.left-44)/(b.width-52),0,1)*288);charts()};el.onpointerleave=el.onpointercancel=()=>{hov[id]=null;charts()}}
+// one moment, many observers: which height would the blue Sun need for each of them?
+const HEAD=['Город','Высота: шар','Высота: плоская','Азимут: шар','Азимут: плоская','Ошибка направления','Нужная высота Солнца'];
+const err=(L,H)=>L.reduce((a,c)=>a+(b=>apart(b.f,b.g))(at(S.t,c[1],c[2],H)),0)/L.length;
+function bestH(L){let B=[1000,1e9];for(let h=1000;h<=15000;h+=100){const e=err(L,h);if(e<B[1])B=[h,e]}return B}
+function many(){const L=S.towns.map(i=>CITY[i]),up=[],down=[],need=[];
+ $('mHead').innerHTML=HEAD.map(h=>`<th>${tr(h)}</th>`).join('');
+ $('mRows').innerHTML=L.map(c=>{const b=at(S.t,c[1],c[2]);let n=tr('никакая');if(b.g.alt>0){const v=b.f.g*Math.tan(b.g.alt*D);up.push(c);need.push(v);n=ru(Math.round(v/100)*100,0)+tr(' км')}else down.push(tr(c[0]));
+  return`<tr><th scope="row">${tr(c[0])}</th>`+[fmt(b.g.alt),fmt(b.f.alt),fmt(b.g.az),fmt(b.f.az),fmt(apart(b.f,b.g)),n].map((v,i)=>`<td data-l="${tr(HEAD[i+1])}"${i===5&&b.g.alt<=0?' class="no"':''}>${v}</td>`).join('')+'</tr>'}).join('');
+ const T=[];if(need.length>1)T.push(tr('Одному и тому же Солнцу нужно одновременно висеть на высоте от {a} до {b} км.').replace('{a}',ru(Math.round(Math.min(...need)/100)*100,0)).replace('{b}',ru(Math.round(Math.max(...need)/100)*100,0)));
+ if(up.length){const B=bestH(up);T.push(tr('Средняя ошибка направления там, где день: {a}. При лучшей высоте, {h} км, она {b}.').replace('{a}',fmt(err(up,S.H))).replace('{h}',ru(B[0],0)).replace('{b}',fmt(B[1])))}
+ if(down.length)T.push(tr('Сейчас ночь, и Солнце должно быть под горизонтом: {c}. На плоскости этого не даёт никакая высота.').replace('{c}',down.join(', ')));
+ $('mSum').textContent=L.length?T.join(' '):tr('Выберите хотя бы один город.');$('best').disabled=!up.length}
+let cap='';const say2=c=>{cap=c;$('cap').textContent=tr(c)};
 function sync(){if(document.activeElement!==$('tod')||S.play)$('tod').value=Math.floor(mod(S.t,DAY)/6e4);$('clock').textContent=hm(S.t)+' UTC';const d=new Date(S.t).toISOString().slice(0,10);if(document.activeElement!==$('date')&&$('date').value!==d)$('date').value=d}
 function ui(){for(const i of['lat','lon'])if(document.activeElement!==$(i))$(i).value=+S[i].toFixed(2);
  const c=CITY.findIndex(c=>Math.abs(c[1]-S.lat)<.02&&Math.abs(c[2]-S.lon)<.02);$('city').value=c;
@@ -270,13 +347,17 @@ function ui(){for(const i of['lat','lon'])if(document.activeElement!==$(i))$(i).
 function tick(n){const dt=Math.min(100,n-prev);prev=n;if(!busy){if(S.play){S.t+=dt/1000*SPD[S.spd]*HD;dirty=true}if(dirty){dirty=false;drawAll();sync();if(n-lastTab>200||!S.play){lastTab=n;readout()}}}requestAnimationFrame(tick)}
 
 /* ---------- controls ---------- */
+$('towns').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,on=S.towns.includes(i);S.towns=on?S.towns.filter(x=>x!==i):[...S.towns,i].sort((a,b)=>a-b);b.setAttribute('aria-pressed',!on);ui()};
+$('best').onclick=()=>{const L=S.towns.map(i=>CITY[i]).filter(c=>at(S.t,c[1],c[2]).g.alt>0);if(L.length){S.H=bestH(L)[0];ui()}};
+$('scenes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=SCENES[b.dataset.i],p=CITY[c[1]];Object.assign(S,{t:Date.UTC(new Date(S.t).getUTCFullYear(),c[2],c[3],c[4],c[5]),play:false,view:'pano',follow:'',H:5000,spot:false});setObs(p[1],p[2]);S.yaw=p[1]<0?0:180;ui();say2(c[6])};
+$('reset').onclick=()=>{Object.assign(S,JSON.parse(DEF),{lang:S.lang,t:Date.now()});say2('');lang()};
 for(const[i,l]of[['lRu','ru'],['lEn','en']])$(i).onclick=()=>{S.lang=l;if(location.hash)location.hash=l;lang()};
 $('city').onchange=e=>{const c=CITY[e.target.value];if(c)setObs(c[1],c[2])};
-function setObs(a,o){const s=S.lat<0;S.lat=clamp(a,-89.9,89.9);S.lon=n180(o);if((S.lat<0)!==s)S.yaw=S.lat<0?0:180;ui()}
+function setObs(a,o){say2('');const s=S.lat<0;S.lat=clamp(a,-89.9,89.9);S.lon=n180(o);if((S.lat<0)!==s)S.yaw=S.lat<0?0:180;ui()}
 for(const i of['lat','lon']){$(i).oninput=()=>{const v=parseFloat($(i).value);if(isFinite(v))i==='lat'?setObs(v,S.lon):setObs(S.lat,v)};$(i).onblur=()=>setTimeout(ui)}
-$('tod').oninput=e=>{S.t=S.t-mod(S.t,DAY)+e.target.value*6e4;ui()};
-$('date').onchange=e=>{const d=Date.parse(e.target.value+'T00:00Z'),y=new Date(d).getUTCFullYear();if(isFinite(d)&&y>=1900&&y<=2100){S.t=d+mod(S.t,DAY);ui()}};
-$('days').onclick=e=>{const b=e.target.closest('button');if(b){S.t=Date.UTC(new Date(S.t).getUTCFullYear(),+b.dataset.m,+b.dataset.d)+mod(S.t,DAY);ui()}};
+$('tod').oninput=e=>{say2('');S.t=S.t-mod(S.t,DAY)+e.target.value*6e4;ui()};
+$('date').onchange=e=>{const d=Date.parse(e.target.value+'T00:00Z'),y=new Date(d).getUTCFullYear();if(isFinite(d)&&y>=1900&&y<=2100){say2('');S.t=d+mod(S.t,DAY);ui()}};
+$('days').onclick=e=>{const b=e.target.closest('button');if(b){say2('');S.t=Date.UTC(new Date(S.t).getUTCFullYear(),+b.dataset.m,+b.dataset.d)+mod(S.t,DAY);ui()}};
 for(const i of['spd','H','R'])$(i).oninput=e=>{S[i]=+e.target.value;ui()};
 $('axis').onchange=e=>{S.axis=e.target.checked;ui()};
 $('play').onclick=()=>{S.play=!S.play;ui()};$('mGeo').onclick=()=>{S.spot=false;ui()};$('mSpot').onclick=()=>{S.spot=true;ui()};
@@ -319,7 +400,7 @@ $('xSave').onclick=async()=>{if(!file)return;const name=`${S.lang==='en'?'two-su
  if(dl)try{await dl.save({filename:name,data:file});return}catch(e){say(()=>tr('Файл не сохранён: загрузка отклонена. Можно нажать ещё раз.'));return}
  const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();say(()=>tr('Если загрузка не началась, сохраните видео через меню плеера.'))};
 if(!gl){const m=document.createElement('p');m.textContent=tr('Для левых панелей нужен WebGL 2: в этом браузере он недоступен.');$('stage').after(m)}
-window.__t={S,both,eph,globeSky,flatSky,ui,drawAll,pick,camF,camG,globeBasis,globeP,flatP};
+window.__t={S,both,at,bestH,extremes,CITY,SCENES,eph,globeSky,flatSky,ui,drawAll,pick,camF,camG,globeBasis,globeP,flatP};
 window.claude?.hot?.snapshot?.(()=>S);
 const boot=d=>{if(d&&d.t)Object.assign(S,d);const h=location.hash.slice(1);if(h==='ru'||h==='en')S.lang=h;if(S.lang!=='en')S.lang='ru';lang();requestAnimationFrame(n=>{prev=n;tick(n)})};
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot();
