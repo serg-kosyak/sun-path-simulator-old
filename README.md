@@ -64,7 +64,11 @@ The section "The whole Earth at once" gives the flat model every chance and show
 
 The best spotlight radius, 12,250 km, gives the right day or night in 86% of cases; a random guess would give about 50%.
 
-The calculation uses 800 places spread evenly over the area of the Earth and 24 dates. The last row of the table is a numerical search; it was checked against a full grid of positions and heights on four dates.
+The calculation uses 800 places spread evenly over the area of the Earth and 24 dates. Every daytime place counts equally; giving every date the same weight changes the numbers by less than 0.01°.
+
+The best constant height is searched in steps of 100 km and the radius in steps of 250 km. A finer search gives 5,570 km and 12,170 km, with the error smaller by less than 0.001° and the share of right cases larger by 0.03 percentage points.
+
+In the last row the Sun may stand above any point of the map, at any height from 100 to 100,000 km. This is a numerical search, not a mathematical proof of the minimum. For all 24 dates it was compared with a separate search from a grid over the whole map and the whole range of heights, and the results agree to 0.0001°.
 
 ## Accuracy
 

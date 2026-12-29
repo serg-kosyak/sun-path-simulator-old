@@ -18,7 +18,7 @@ button{font:inherit;color:inherit;min-height:44px;padding:0 14px;border:1px soli
 <table><thead><tr id="hd"></tr></thead><tbody id="out"></tbody></table>
 <p id="foot"></p><p><a href="index.html" id="back"></a></p>
 </main><script src="model.js"></script><script src="tests-data.js"></script>
-<script>{
+<script>'use strict';{
 const M=window.SunModel,T=window.TEST_DATA,$=i=>document.getElementById(i),O={H:5000,R:10000,spot:false,air:false};
 let en=location.hash==='#en';if(!location.hash)try{en=JSON.parse(localStorage.getItem('twosuns')||'{}').lang==='en'}catch(e){}
 const L=(r,e)=>en?e:r,iso=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
@@ -49,6 +49,7 @@ function groups(){const sky=T.sky.map(([p,t,alt,az,dec,sub,size])=>{const[n,la,l
  [L('Угловой размер Солнца','Angular size of the Sun'),'','°',5,.001,g('size')],
  [L('Восход и заход','Sunrise and sunset'),L('Верхний край диска, поправка 0,83°','Upper edge of the disc, 0.83° correction'),L(' мин',' min'),2,1,rs],
  [L('Дни без восхода или захода','Days with no sunrise or sunset'),L('Программа тоже не должна их находить','The program must not find any either'),'',0,0,none],
+ [L('Рефракция и граница дня','Refraction and the edge of day'),L('Когда день кончается, верхний край Солнца виден точно на горизонте','When the day ends, the upper edge of the Sun is seen exactly on the horizon'),'°',4,.001,[true,false].map(a=>{const h=M.horizon(a)+.267;return[Math.abs(h+(a?M.refract(h):0)),a?L('рефракция включена','refraction on'):L('рефракция выключена','refraction off')]})],
  [L('Самые короткие дни и ночи','The shortest days and nights'),L('Сравнение с перебором через каждые 5 секунд','Compared with a scan every 5 seconds'),L(' с',' s'),1,5,short],
  [L('Геометрия плоской Земли','Flat Earth geometry'),L('Случаи, где ответ известен заранее','Cases with an answer known in advance'),'°',6,1e-6,flat],
  [L('Свет прожектора','Spotlight'),'','',6,1e-6,spot]]}

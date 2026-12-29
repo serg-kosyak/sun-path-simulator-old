@@ -1,7 +1,8 @@
 /* The mathematics of both models. index.html draws with these functions and tests.html checks them.
    Angles are in degrees, distances in kilometres, times in milliseconds UTC. */
 window.SunModel=(()=>{
-const VERSION='1.4.0';
+'use strict';
+const VERSION='1.4.1';
 const D=Math.PI/180,{sin,cos}=Math,HD=36e5,DAY=864e5,KM=20015,BLUE_R=25.5;
 const mod=(a,n)=>((a%n)+n)%n,n180=a=>mod(a+180,360)-180,clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 
@@ -19,6 +20,7 @@ function globeSky(lat,lon,dec,slon){const h=(slon-lon)*D,a=lat*D,b=dec*D,E=cos(b
 function refract(h){const f=x=>.9882*1.02/60/Math.tan((x+10.3/(x+5.11))*D);return h>=-1?Math.max(0,f(h)):Math.max(0,f(-1)*(h+5)/4)}
 
 // It is day while the upper edge of the disc can be seen: true altitude of the centre above this value
+// (with refraction: 0.267 for the radius of the disc and 0.566 for the lift of its upper edge, which then stands at exactly 0)
 const horizon=air=>air?-.833:-.267;
 
 // Light of a spotlight of radius R at distance g from its centre: 1 inside, 0 outside, even fade between. The drawing uses the same rule
@@ -32,7 +34,7 @@ function flatSky(lat,lon,dec,slon,o){const a=flatXY(lat,lon),b=flatXY(dec,slon),
 
 // Both Suns at one moment: e ephemeris, f flat, g globe. geo is the true altitude; alt includes refraction when o.air is on.
 // Air lifts both Suns by the same rule
-function at(ms,lat,lon,o){const e=eph(ms),g=globeSky(lat,lon,e.dec,e.lon);f=flatSky(lat,lon,e.dec,e.lon,o);g.size=e.size;for(const s of[g,f]){s.geo=s.alt;if(o.air)s.alt+=refract(s.alt)}return{e,g,f,day:g.geo>horizon(o.air)}}
+function at(ms,lat,lon,o){const e=eph(ms),g=globeSky(lat,lon,e.dec,e.lon),f=flatSky(lat,lon,e.dec,e.lon,o);g.size=e.size;for(const s of[g,f]){s.geo=s.alt;if(o.air)s.alt+=refract(s.alt)}return{e,g,f,day:g.geo>horizon(o.air)}}
 
 // Angle between two directions in the sky
 const vec=s=>[cos(s.alt*D)*sin(s.az*D),cos(s.alt*D)*cos(s.az*D),sin(s.alt*D)];
