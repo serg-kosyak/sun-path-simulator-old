@@ -22,7 +22,9 @@ Compare the Sun's path on a flat Earth and on a globe, as seen from any point on
 - Table with altitude, azimuth, angular size and distance for both models
 - Charts of angular size and altitude over the day
 - Many observers at one moment, from the list or with your own coordinates: the height the blue Sun would need for each of them, and the best single height for all
-- Mean, RMS and largest direction error, so a good average cannot hide a bad place
+- Mean, RMS and largest direction error, so a good average cannot hide a bad place; the height can be fitted by any of the three
+- The whole Earth at once: a map of the direction error for any moment, and the best the flat model can do over a year
+- Refraction on or off, the same for both Suns
 - Spotlight check: where it is day but the light does not reach, and where it is night but it does
 - Sunrise and sunset times
 - CSV export of the experiment, for one moment or for a whole day
@@ -47,12 +49,30 @@ Video export uses WebCodecs, which needs `https://` or `localhost` in most brows
 
 **Drawing.** Sizes and distances of the Suns in the two square panels are not to scale, except the height of the blue Sun above the map. In the sky both discs are enlarged equally. Sky colour follows the yellow Sun and is only illustrative.
 
+**Day and refraction.** It is day as long as the upper edge of the Sun can be seen. With refraction on, this means that the centre of the disc is above -0.833°, the same rule that calendars use; with refraction off, above -0.267°. Refraction is average, about 0.57° at the horizon, and lifts both Suns by the same rule.
+
+## The whole Earth
+
+The section "The whole Earth at once" gives the flat model every chance and shows what remains. For 2027, with refraction, on the day side only:
+
+| What the flat model may choose | Mean direction error |
+|---|---|
+| Height of 5,000 km | 23.9° |
+| Best constant height, 5,600 km | 23.7° |
+| Any place and height of the Sun on each date | 21.1° |
+
+The best spotlight radius, 12,250 km, gives the right day or night in 86% of cases; a random guess would give about 50%.
+
+The calculation uses 800 places spread evenly over the area of the Earth and 24 dates. The last row of the table is a numerical search; it was checked against a full grid of positions and heights on four dates.
+
 ## Accuracy
 
 **[Run the tests](https://serg-kosyak.github.io/sun-path-simulator/tests.html#en)** in your browser. They use the same `model.js` as the simulator and compare it with reference values from the independent [PyEphem](https://rhodesmill.org/pyephem/) library:
 
 - 1,152 positions of the Sun: 8 places from 78° S to 78° N, 1900 to 2100, equinoxes and solstices, different times of day
+- 1,000 random places and moments, with and without refraction
 - 128 sunrises and sunsets, including polar day and polar night
+- days and nights near the polar limit, some shorter than two minutes
 - cases of flat Earth and spotlight geometry with an answer known in advance
 
 To rebuild the reference values yourself: `pip install ephem`, then `python make-test-data.py`.
@@ -65,7 +85,7 @@ A separate comparison at 12,000 random moments in five cities, without refractio
 | 1950 to 2049 | 0.012° |
 | 2050 to 2100 | 0.018° |
 
-The angular size of the yellow Sun follows the changing distance between the Earth and the Sun. Refraction is not included in the Sun's position; right at the horizon it lifts the Sun by about 0.5°, and the effect fades quickly higher up. Sunrise and sunset times are given for the upper edge of the disc with the usual 0.83° correction.
+The angular size of the yellow Sun follows the changing distance between the Earth and the Sun. Real refraction depends on the weather, so an actual sunrise can differ by a minute or two, and by more near the poles.
 
 ## Files
 

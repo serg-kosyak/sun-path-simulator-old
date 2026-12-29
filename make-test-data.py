@@ -1,6 +1,6 @@
 """Makes tests-data.js: reference positions of the Sun from PyEphem, for tests.html.
 Run:  pip install ephem  &&  python make-test-data.py"""
-import json, math
+import json, math, random
 from datetime import datetime, timedelta, timezone
 import ephem
 
@@ -47,8 +47,20 @@ for month, day in DAYS + [(1, 31), (5, 5), (8, 8), (11, 5)]:
                 ok = False
             rise.append([i, ms(t0), kind, ms(t) if ok else None])
 
+# random places and moments; the seed keeps the list the same on every run
+rng, rand = random.Random(2027), []
+start, span = datetime(1900, 1, 1), (datetime(2101, 1, 1) - datetime(1900, 1, 1)).total_seconds()
+for _ in range(1000):
+    lat, lon = round(deg(math.asin(rng.uniform(-1, 1))), 2), round(rng.uniform(-180, 180), 2)
+    t = start + timedelta(seconds=rng.randrange(int(span)))
+    o = observer(lat, lon, t)
+    s = ephem.Sun(o)
+    alt, az = deg(s.alt), deg(s.az)
+    o.pressure, o.temp = 1010, 10  # the same moment through ordinary air
+    rand.append([lat, lon, ms(t), round(alt, 4), round(az, 4), round(deg(ephem.Sun(o).alt), 4)])
+
 with open("tests-data.js", "w") as f:
     f.write("// Made by make-test-data.py with PyEphem %s. Do not edit by hand.\n" % ephem.__version__)
-    f.write("window.TEST_DATA={version:%s,places:%s,\n// place, time, altitude, azimuth, declination, longitude under the Sun, angular size\nsky:[\n%s],\n// place, start of the day, kind, time or null\nrise:[\n%s]};\n" % (
-        json.dumps(ephem.__version__), json.dumps(PLACES), ",\n".join(map(json.dumps, sky)), ",\n".join(map(json.dumps, rise))))
-print(len(sky), "positions,", len(rise), "sunrises and sunsets")
+    f.write("window.TEST_DATA={version:%s,places:%s,\n// place, time, altitude, azimuth, declination, longitude under the Sun, angular size\nsky:[\n%s],\n// place, start of the day, kind, time or null\nrise:[\n%s],\n// latitude, longitude, time, altitude, azimuth, altitude through air\nrandom:[\n%s]};\n" % (
+        json.dumps(ephem.__version__), json.dumps(PLACES), ",\n".join(map(json.dumps, sky)), ",\n".join(map(json.dumps, rise)), ",\n".join(map(json.dumps, rand))))
+print(len(sky), "positions,", len(rise), "sunrises and sunsets,", len(rand), "random moments")

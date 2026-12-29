@@ -19,13 +19,17 @@ button{font:inherit;color:inherit;min-height:44px;padding:0 14px;border:1px soli
 <p id="foot"></p><p><a href="index.html" id="back"></a></p>
 </main><script src="model.js"></script><script src="tests-data.js"></script>
 <script>{
-const M=window.SunModel,T=window.TEST_DATA,$=i=>document.getElementById(i),O={H:5000,R:10000,spot:false};
+const M=window.SunModel,T=window.TEST_DATA,$=i=>document.getElementById(i),O={H:5000,R:10000,spot:false,air:false};
 let en=location.hash==='#en';if(!location.hash)try{en=JSON.parse(localStorage.getItem('twosuns')||'{}').lang==='en'}catch(e){}
 const L=(r,e)=>en?e:r,iso=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
 // each group: name, note, unit, digits, limit, list of [error, where]
 const near=(a,b)=>Math.abs(a-b),turn=(a,b)=>Math.abs(M.n180(a-b));
 function groups(){const sky=T.sky.map(([p,t,alt,az,dec,sub,size])=>{const[n,la,lo]=T.places[p],b=M.at(t,la,lo,O);return{w:n+', '+iso(t),pos:M.apart(b.g,{alt,az}),dec:near(b.e.dec,dec),sub:turn(b.e.lon,sub),size:near(b.g.size,size)}}),g=k=>sky.map(x=>[x[k],x.w]);
  const rs=[],none=[];for(const[p,t0,kind,t]of T.rise){const[n,la,lo]=T.places[p],l=M.riseSet(la,lo,t0)[kind],w=`${n}, ${iso(t0).slice(0,10)}, ${kind==='rise'?L('восход','sunrise'):L('заход','sunset')}`;if(t===null)none.push([l.length,w]);else rs.push([l.length?Math.min(...l.map(x=>near(x,t)))/6e4:Infinity,w])}
+ const rnd=T.random.map(([la,lo,t,alt,az,app])=>{const g=M.at(t,la,lo,O).g,a=M.at(t,la,lo,{...O,air:true}).g,w=`${la}°, ${lo}°, ${iso(t)}`;return{w,alt,pos:M.apart(g,{alt,az}),air:near(a.alt,app)}});
+ // days and nights near the polar limit, some of them shorter than two minutes: compare with a plain scan every 5 seconds
+ const short=[[-70.25,15,Date.UTC(2027,4,23)],[-70.25,15,Date.UTC(2027,4,22)],[-70.25,15,Date.UTC(2027,4,24)],...[67.4,67.5,67.6,72].flatMap(la=>[Date.UTC(2027,0,1),Date.UTC(2027,11,21),Date.UTC(2027,10,20)].map(t=>[la,20,t])),...[65.7,65.8,66].flatMap(la=>[Date.UTC(2027,5,21),Date.UTC(2027,5,10)].map(t=>[la,20,t]))].map(([la,lo,t0])=>{const up=t=>{const e=M.eph(t);return M.globeSky(la,lo,e.dec,e.lon).alt>-.833},o=M.riseSet(la,lo,t0),b={rise:[],set:[]};let a=up(t0);for(let t=t0+5e3;t<=t0+864e5;t+=5e3){const c=up(t);if(c!==a)b[c?'rise':'set'].push(t);a=c}
+  const d=['rise','set'].map(k=>b[k].length!==o[k].length?Infinity:Math.max(0,...b[k].map((x,i)=>near(x,o[k][i])/1e3)));return[Math.max(...d),`${la}°, ${iso(t0).slice(0,10)}`]});
  const f=(la,lo,d,s,o)=>M.flatSky(la,lo,d,s,{...O,...o}),deg=x=>x*180/M.KM,flat=[
   [near(f(20,40,20,40).alt,90),L('Солнце точно над наблюдателем: высота 90°','Sun straight overhead: altitude 90°')],
   [near(f(20,40,20,40).size,2*Math.atan(25.5/5000)/M.D),L('Размер в зените 0,584°','Size overhead 0.584°')],
@@ -39,10 +43,13 @@ function groups(){const sky=T.sky.map(([p,t,alt,az,dec,sub,size])=>{const[n,la,l
   ...[[51.5,0],[-33.87,151.21],[0,-78]].map(([a,b])=>{const e=M.eph(Date.UTC(2027,2,20,12)),x=M.at(Date.UTC(2027,2,20,12),a,b,O),h=M.needH(x);return[isNaN(h)?(x.g.alt<=0?0:Infinity):near(f(a,b,e.dec,e.lon,{H:h}).alt,x.g.alt),L('Нужная высота даёт высоту жёлтого Солнца','The needed height gives the altitude of the yellow Sun')+`, ${a}°, ${b}°`]})],
  spot=[[9000,1],[10000,.5],[11000,0]].map(([d,v])=>[near(f(90,0,90-deg(d),0,{spot:true}).vis,v),L(`Прожектор 10 000 км, ${d} км от центра`,`Spotlight of 10,000 km, ${d} km from its centre`)]);
  return[[L('Положение Солнца на небе','Position of the Sun in the sky'),L('Угол между программой и PyEphem, без рефракции','Angle between the program and PyEphem, no refraction'),'°',4,.02,g('pos')],
+ [L('Случайные места и моменты','Random places and moments'),L('По всей Земле, 1900–2100 годы, без рефракции','All over the Earth, 1900 to 2100, no refraction'),'°',4,.02,rnd.map(x=>[x.pos,x.w])],
+ [L('Высота с рефракцией','Altitude with refraction'),L('Те же случайные моменты, когда Солнце выше −1°; воздух 10 °C, 1010 гПа','The same random moments with the Sun above −1°; air at 10 °C, 1010 hPa'),'°',4,.03,rnd.filter(x=>x.alt>-1).map(x=>[x.air,x.w])],
  [L('Склонение','Declination'),'','°',4,.02,g('dec')],[L('Долгота точки под Солнцем','Longitude under the Sun'),L('Проверяет и уравнение времени','Also tests the equation of time'),'°',4,.02,g('sub')],
  [L('Угловой размер Солнца','Angular size of the Sun'),'','°',5,.001,g('size')],
  [L('Восход и заход','Sunrise and sunset'),L('Верхний край диска, поправка 0,83°','Upper edge of the disc, 0.83° correction'),L(' мин',' min'),2,1,rs],
  [L('Дни без восхода или захода','Days with no sunrise or sunset'),L('Программа тоже не должна их находить','The program must not find any either'),'',0,0,none],
+ [L('Самые короткие дни и ночи','The shortest days and nights'),L('Сравнение с перебором через каждые 5 секунд','Compared with a scan every 5 seconds'),L(' с',' s'),1,5,short],
  [L('Геометрия плоской Земли','Flat Earth geometry'),L('Случаи, где ответ известен заранее','Cases with an answer known in advance'),'°',6,1e-6,flat],
  [L('Свет прожектора','Spotlight'),'','',6,1e-6,spot]]}
 function show(){document.documentElement.lang=en?'en':'ru';document.title=$('h').textContent=L('Проверка точности','Accuracy tests');$('lang').textContent=en?'Русский':'English';
@@ -51,7 +58,7 @@ function show(){document.documentElement.lang=en?'en':'ru';document.title=$('h')
  $('out').innerHTML=G.map(([name,note,u,d,lim,l])=>{const f=l.filter(x=>!(x[0]<=lim)).length,w=l.reduce((a,b)=>b[0]>a[0]||isNaN(b[0])?b:a);n+=l.length;bad+=f;
   return`<tr><th scope="row">${name}<small>${note}</small></th>`+[num(l.length,0),num(w[0],d)+u+(w[0]>1e-9?`<small>${w[1]}</small>`:''),num(lim,6)+u,f?`<span class="bad">${L('Не прошло','Failed')}: ${f}</span>`:`<span class="ok">${L('Прошло','Passed')}</span>`].map((x,i)=>`<td data-l="${H[i+1]}">${x}</td>`).join('')+'</tr>'}).join('');
  $('sum').textContent=bad?L(`Не прошло ${num(bad,0)} из ${num(n,0)} проверок`,`${num(bad,0)} of ${num(n,0)} checks failed`):L(`Все проверки пройдены: ${num(n,0)}`,`All ${num(n,0)} checks passed`);$('sum').className=bad?'bad':'ok';
- $('intro').textContent=L(`Страница запускает те же формулы, что и симулятор (файл model.js), прямо в вашем браузере. Эталонные значения заранее рассчитаны независимой библиотекой PyEphem ${T.version}: 8 мест, 1900–2100 годы, равноденствия и солнцестояния, полдень, полночь, утро и вечер.`,`This page runs the same formulas as the simulator (the file model.js) right in your browser. The reference values were calculated in advance by the independent library PyEphem ${T.version}: 8 places, 1900 to 2100, equinoxes and solstices, noon, midnight, morning and evening.`);
+ $('intro').textContent=L(`Страница запускает те же формулы, что и симулятор (файл model.js), прямо в вашем браузере. Эталонные значения заранее рассчитаны независимой библиотекой PyEphem ${T.version}: 8 мест, 1900–2100 годы, равноденствия и солнцестояния, полдень, полночь, утро и вечер, а также 1000 случайных мест и моментов.`,`This page runs the same formulas as the simulator (the file model.js) right in your browser. The reference values were calculated in advance by the independent library PyEphem ${T.version}: 8 places, 1900 to 2100, equinoxes and solstices, noon, midnight, morning and evening, plus 1,000 random places and moments.`);
  $('foot').textContent=L('Тесты подтверждают вычисления: положение настоящего Солнца и геометрию выбранной плоской карты. Эталоны можно пересчитать самому: python make-test-data.py.','The tests confirm the calculations: the position of the real Sun and the geometry of the chosen flat map. You can rebuild the reference values yourself: python make-test-data.py.');$('back').textContent=L('Открыть симулятор','Open the simulator')}
 $('lang').onclick=()=>{en=!en;show()};show();
 }</script></body></html>
