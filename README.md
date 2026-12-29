@@ -21,7 +21,11 @@ Compare the Sun's path on a flat Earth and on a globe, as seen from any point on
 - Blue Sun as pure geometry or as a "spotlight", with adjustable height
 - Table with altitude, azimuth, angular size and distance for both models
 - Charts of angular size and altitude over the day
-- Many observers at one moment: the height the blue Sun would need for each city, and the best single height for all of them
+- Many observers at one moment, from the list or with your own coordinates: the height the blue Sun would need for each of them, and the best single height for all
+- Mean, RMS and largest direction error, so a good average cannot hide a bad place
+- Spotlight check: where it is day but the light does not reach, and where it is night but it does
+- Sunrise and sunset times
+- CSV export of the experiment, for one moment or for a whole day
 - Ready-made examples, such as polar night in Murmansk or December sunrise in Sydney
 - Video export, 6 to 30 seconds, horizontal or vertical
 - English and Russian; add `#en` or `#ru` to the address to choose
@@ -45,7 +49,15 @@ Video export uses WebCodecs, which needs `https://` or `localhost` in most brows
 
 ## Accuracy
 
-The position of the yellow Sun was compared with the [PyEphem](https://rhodesmill.org/pyephem/) library at 12,000 random moments in five cities, without refraction:
+**[Run the tests](https://serg-kosyak.github.io/sun-path-simulator/tests.html#en)** in your browser. They use the same `model.js` as the simulator and compare it with reference values from the independent [PyEphem](https://rhodesmill.org/pyephem/) library:
+
+- 1,152 positions of the Sun: 8 places from 78° S to 78° N, 1900 to 2100, equinoxes and solstices, different times of day
+- 128 sunrises and sunsets, including polar day and polar night
+- cases of flat Earth and spotlight geometry with an answer known in advance
+
+To rebuild the reference values yourself: `pip install ephem`, then `python make-test-data.py`.
+
+A separate comparison at 12,000 random moments in five cities, without refraction, gave:
 
 | Years | Largest error in the sky |
 |---|---|
@@ -53,13 +65,16 @@ The position of the yellow Sun was compared with the [PyEphem](https://rhodesmil
 | 1950 to 2049 | 0.012° |
 | 2050 to 2100 | 0.018° |
 
-The angular size of the yellow Sun follows the changing distance between the Earth and the Sun. Refraction is ignored; near the horizon it lifts the Sun by about 0.5°.
+The angular size of the yellow Sun follows the changing distance between the Earth and the Sun. Refraction is not included in the Sun's position; right at the horizon it lifts the Sun by about 0.5°, and the effect fades quickly higher up. Sunrise and sunset times are given for the upper edge of the disc with the usual 0.83° correction.
 
 ## Files
 
 | File | Contents |
 |---|---|
-| `index.html` | The whole program: plain JavaScript, WebGL 2 and Canvas 2D |
+| `index.html` | The program: plain JavaScript, WebGL 2 and Canvas 2D |
+| `model.js` | The mathematics of both models |
+| `tests.html`, `tests-data.js` | Accuracy tests and their reference values |
+| `make-test-data.py` | Script that makes the reference values |
 | `earth.js` | Earth texture |
 | `mp4-muxer.js` | Library that writes MP4 files |
 

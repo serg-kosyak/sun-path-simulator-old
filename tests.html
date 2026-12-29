@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Проверка точности</title>
+<meta name="claude:search" content="Автоматическая проверка симулятора пути Солнца: положения, размер, восходы и заходы сверяются с библиотекой PyEphem, а геометрия плоской Земли с простыми случаями. Таблица показывает число проверок, наибольшую ошибку и результат. Accuracy tests for the Sun path simulator.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101113);--ink:light-dark(#14161a,#f1f1ee);--soft:light-dark(#5a5f68,#a9adb5);--line:light-dark(#d9dbdf,#34373d);--ok:light-dark(#1b6e3c,#7fd6a0);--bad:light-dark(#b3261e,#ff8f85);--act:light-dark(#0b5cd6,#6db0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif}
+main{max-width:980px;margin:auto;padding:20px 16px 48px}h1{font-size:clamp(28px,4vw,38px);line-height:1.1;margin:0 0 8px}h2{font-size:20px;margin:32px 0 6px}a{color:var(--act)}
+p{max-width:75ch}#sum{font-size:20px;font-weight:600}.ok{color:var(--ok)}.bad{color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);font-weight:400;vertical-align:top}thead th{border:0;font-weight:600}td:last-child{font-weight:600}small{display:block;color:var(--soft);font-size:14px}
+button{font:inherit;color:inherit;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:none;cursor:pointer}:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+.top{display:flex;gap:16px;justify-content:space-between;align-items:start;flex-wrap:wrap}
+@media(max-width:640px){thead{display:none}tr{display:grid;padding:10px 0;border-top:1px solid var(--line)}th,td{border:0;padding:2px 0}td::before{content:attr(data-l) ": ";color:var(--soft);font-weight:400}}
+</style></head><body><main>
+<div class="top"><h1 id="h"></h1><button id="lang"></button></div>
+<p id="sum" role="status"></p><p id="intro"></p>
+<table><thead><tr id="hd"></tr></thead><tbody id="out"></tbody></table>
+<p id="foot"></p><p><a href="index.html" id="back"></a></p>
+</main><script src="model.js"></script><script src="tests-data.js"></script>
+<script>{
+const M=window.SunModel,T=window.TEST_DATA,$=i=>document.getElementById(i),O={H:5000,R:10000,spot:false};
+let en=location.hash==='#en';if(!location.hash)try{en=JSON.parse(localStorage.getItem('twosuns')||'{}').lang==='en'}catch(e){}
+const L=(r,e)=>en?e:r,iso=t=>new Date(t).toISOString().slice(0,16).replace('T',' ')+' UTC';
+// each group: name, note, unit, digits, limit, list of [error, where]
+const near=(a,b)=>Math.abs(a-b),turn=(a,b)=>Math.abs(M.n180(a-b));
+function groups(){const sky=T.sky.map(([p,t,alt,az,dec,sub,size])=>{const[n,la,lo]=T.places[p],b=M.at(t,la,lo,O);return{w:n+', '+iso(t),pos:M.apart(b.g,{alt,az}),dec:near(b.e.dec,dec),sub:turn(b.e.lon,sub),size:near(b.g.size,size)}}),g=k=>sky.map(x=>[x[k],x.w]);
+ const rs=[],none=[];for(const[p,t0,kind,t]of T.rise){const[n,la,lo]=T.places[p],l=M.riseSet(la,lo,t0)[kind],w=`${n}, ${iso(t0).slice(0,10)}, ${kind==='rise'?L('восход','sunrise'):L('заход','sunset')}`;if(t===null)none.push([l.length,w]);else rs.push([l.length?Math.min(...l.map(x=>near(x,t)))/6e4:Infinity,w])}
+ const f=(la,lo,d,s,o)=>M.flatSky(la,lo,d,s,{...O,...o}),deg=x=>x*180/M.KM,flat=[
+  [near(f(20,40,20,40).alt,90),L('Солнце точно над наблюдателем: высота 90°','Sun straight overhead: altitude 90°')],
+  [near(f(20,40,20,40).size,2*Math.atan(25.5/5000)/M.D),L('Размер в зените 0,584°','Size overhead 0.584°')],
+  [near(f(0,0,deg(5000),0).alt,45),L('Расстояние равно высоте: 45°','Distance equals height: 45°')],
+  [near(f(0,0,deg(5000),0).dist,5000*Math.SQRT2)*180/M.KM/Math.PI,L('Наклонное расстояние по теореме Пифагора','Slant distance by Pythagoras')],
+  [turn(f(-30,70,10,70).az,0),L('Солнце на том же меридиане ближе к полюсу: север','Sun on the same meridian, nearer the pole: north')],
+  [turn(f(50,70,10,70).az,180),L('Солнце на том же меридиане дальше от полюса: юг','Sun on the same meridian, farther out: south')],
+  [turn(f(0,0,0,90).az,45),L('Экватор, Солнце на четверть круга восточнее: северо-восток','Equator, Sun a quarter turn east: north-east')],
+  [turn(f(0,0,0,-90).az,315),L('Экватор, Солнце на четверть круга западнее: северо-запад','Equator, Sun a quarter turn west: north-west')],
+  [near(2*Math.PI*f(90,0,0,0).g/(2*M.KM),Math.PI/2),L('Экватор длиннее настоящего в 1,57 раза','Equator 1.57 times too long')],
+  ...[[51.5,0],[-33.87,151.21],[0,-78]].map(([a,b])=>{const e=M.eph(Date.UTC(2027,2,20,12)),x=M.at(Date.UTC(2027,2,20,12),a,b,O),h=M.needH(x);return[isNaN(h)?(x.g.alt<=0?0:Infinity):near(f(a,b,e.dec,e.lon,{H:h}).alt,x.g.alt),L('Нужная высота даёт высоту жёлтого Солнца','The needed height gives the altitude of the yellow Sun')+`, ${a}°, ${b}°`]})],
+ spot=[[9000,1],[10000,.5],[11000,0]].map(([d,v])=>[near(f(90,0,90-deg(d),0,{spot:true}).vis,v),L(`Прожектор 10 000 км, ${d} км от центра`,`Spotlight of 10,000 km, ${d} km from its centre`)]);
+ return[[L('Положение Солнца на небе','Position of the Sun in the sky'),L('Угол между программой и PyEphem, без рефракции','Angle between the program and PyEphem, no refraction'),'°',4,.02,g('pos')],
+ [L('Склонение','Declination'),'','°',4,.02,g('dec')],[L('Долгота точки под Солнцем','Longitude under the Sun'),L('Проверяет и уравнение времени','Also tests the equation of time'),'°',4,.02,g('sub')],
+ [L('Угловой размер Солнца','Angular size of the Sun'),'','°',5,.001,g('size')],
+ [L('Восход и заход','Sunrise and sunset'),L('Верхний край диска, поправка 0,83°','Upper edge of the disc, 0.83° correction'),L(' мин',' min'),2,1,rs],
+ [L('Дни без восхода или захода','Days with no sunrise or sunset'),L('Программа тоже не должна их находить','The program must not find any either'),'',0,0,none],
+ [L('Геометрия плоской Земли','Flat Earth geometry'),L('Случаи, где ответ известен заранее','Cases with an answer known in advance'),'°',6,1e-6,flat],
+ [L('Свет прожектора','Spotlight'),'','',6,1e-6,spot]]}
+function show(){document.documentElement.lang=en?'en':'ru';document.title=$('h').textContent=L('Проверка точности','Accuracy tests');$('lang').textContent=en?'Русский':'English';
+ const G=groups(),H=[L('Что проверяется','What is tested'),L('Проверок','Checks'),L('Наибольшая ошибка','Largest error'),L('Допуск','Limit'),L('Результат','Result')];let n=0,bad=0;
+ $('hd').innerHTML=H.map(x=>`<th>${x}</th>`).join('');const num=(x,d)=>x.toLocaleString(en?'en-US':'ru-RU',{maximumFractionDigits:d});
+ $('out').innerHTML=G.map(([name,note,u,d,lim,l])=>{const f=l.filter(x=>!(x[0]<=lim)).length,w=l.reduce((a,b)=>b[0]>a[0]||isNaN(b[0])?b:a);n+=l.length;bad+=f;
+  return`<tr><th scope="row">${name}<small>${note}</small></th>`+[num(l.length,0),num(w[0],d)+u+(w[0]>1e-9?`<small>${w[1]}</small>`:''),num(lim,6)+u,f?`<span class="bad">${L('Не прошло','Failed')}: ${f}</span>`:`<span class="ok">${L('Прошло','Passed')}</span>`].map((x,i)=>`<td data-l="${H[i+1]}">${x}</td>`).join('')+'</tr>'}).join('');
+ $('sum').textContent=bad?L(`Не прошло ${num(bad,0)} из ${num(n,0)} проверок`,`${num(bad,0)} of ${num(n,0)} checks failed`):L(`Все проверки пройдены: ${num(n,0)}`,`All ${num(n,0)} checks passed`);$('sum').className=bad?'bad':'ok';
+ $('intro').textContent=L(`Страница запускает те же формулы, что и симулятор (файл model.js), прямо в вашем браузере. Эталонные значения заранее рассчитаны независимой библиотекой PyEphem ${T.version}: 8 мест, 1900–2100 годы, равноденствия и солнцестояния, полдень, полночь, утро и вечер.`,`This page runs the same formulas as the simulator (the file model.js) right in your browser. The reference values were calculated in advance by the independent library PyEphem ${T.version}: 8 places, 1900 to 2100, equinoxes and solstices, noon, midnight, morning and evening.`);
+ $('foot').textContent=L('Тесты подтверждают вычисления: положение настоящего Солнца и геометрию выбранной плоской карты. Эталоны можно пересчитать самому: python make-test-data.py.','The tests confirm the calculations: the position of the real Sun and the geometry of the chosen flat map. You can rebuild the reference values yourself: python make-test-data.py.');$('back').textContent=L('Открыть симулятор','Open the simulator')}
+$('lang').onclick=()=>{en=!en;show()};show();
+}</script></body></html>
