@@ -1,0 +1,9 @@
+name: Question or idea / Вопрос или идея
+description: Something is unclear or could be better / Что-то непонятно или можно улучшить
+body:
+  - type: textarea
+    id: text
+    attributes:
+      label: Your question or idea / Ваш вопрос или идея
+    validations:
+      required: true

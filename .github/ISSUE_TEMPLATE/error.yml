@@ -1,0 +1,24 @@
+name: Error / Ошибка
+description: The simulator shows something wrong or does not work / Программа показывает неверное или не работает
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens and what do you expect? / Что происходит и что вы ожидали?
+    validations:
+      required: true
+  - type: textarea
+    id: scene
+    attributes:
+      label: Place, date, UTC time and settings / Место, дата, время UTC и настройки
+      placeholder: "Sydney, 21 December 2027, 06:00 UTC, blue Sun at 5000 km, refraction on"
+  - type: textarea
+    id: source
+    attributes:
+      label: How do you know? / Откуда это известно?
+      description: A calculation, another program or an observation / Расчёт, другая программа или наблюдение
+  - type: input
+    id: version
+    attributes:
+      label: Version and browser / Версия и браузер
+      description: The version is at the bottom of the page / Версия указана внизу страницы
